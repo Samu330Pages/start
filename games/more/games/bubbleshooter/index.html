@@ -3,9 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Bubble Shooter</title>
-    <link rel="icon"
-    href="https://raw.githubusercontent.com/Samu330Pages/start/refs/heads/main/games/more/games/bubbleshooter/bubble_icon.png">
+    <title>Bubble Shooter Arcade</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -59,7 +57,7 @@
             padding: 8px 10px;
             gap: 6px;
         }
-      
+
         .hud-top {
             display: flex;
             justify-content: space-between;
@@ -613,7 +611,6 @@
             </div>
         </header>
 
-        <!-- Modos de juego -->
         <div class="modes-bar">
             <button class="mode-btn active" id="modeClassicBtn" data-mode="classic">
                 <svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
@@ -629,7 +626,6 @@
             </button>
         </div>
 
-        <!-- Tablero principal -->
         <main class="canvas-wrapper" id="canvasWrapper">
             <canvas id="gameCanvas"></canvas>
 
@@ -684,7 +680,6 @@
                 </div>
             </div>
 
-            <!-- Modales -->
             <div class="overlay-modal hidden" id="overlayModal">
                 <div class="modal-card">
                     <h2 class="modal-title" id="modalTitle">¡Nivel Completado!</h2>
@@ -694,7 +689,6 @@
             </div>
         </main>
 
-        <!-- Poderes especiales -->
         <section class="powerups-bar">
             <button class="power-btn" id="powerBombBtn" data-power="bomb">
                 <span class="power-icon">
@@ -746,7 +740,6 @@
     </div>
 
     <script>
-
     class SoundFX {
         constructor() {
             this.ctx = null;
@@ -828,10 +821,9 @@
             // Configuración de cuadrícula hexagonal
             this.COLS_EVEN = 11;
             this.COLS_ODD = 10;
-            this.MAX_ROWS = 15;
+            this.MAX_ROWS = 24;
             this.DANGER_ROW = 12;
 
-            // Dimensiones calculadas dinámicamente
             this.width = 0;
             this.height = 0;
             this.radius = 16;
@@ -865,10 +857,11 @@
             this.currentColor = 0;
             this.nextColor = 1;
 
+            // Contador de disparos antes de que baje una fila nueva
             this.maxShotsBeforeDrop = 6;
             this.shotsLeft = 6;
 
-            // Poderes especiales
+            // Poderes
             this.activePower = 'normal'; // 'normal', 'bomb', 'rainbow', 'laser', 'triple'
             this.powerInventory = { bomb: 0, rainbow: 0, laser: 0, triple: 0 };
             this.lastPowerRewardScore = 0;
@@ -913,9 +906,6 @@
             }
         }
 
-        /**
-         * Guarda el estado completo de la partida en localStorage
-         */
         saveGameState() {
             if (this.state === 'GAME_OVER') {
                 localStorage.removeItem('bubbleShooterSaveState');
@@ -945,9 +935,6 @@
             } catch (e) {}
         }
 
-        /**
-         * Restaura la partida guardada si existe en localStorage
-         */
         loadGameState() {
             try {
                 const raw = localStorage.getItem('bubbleShooterSaveState');
@@ -1014,7 +1001,9 @@
             this.shooterX = this.width / 2;
             this.shooterY = this.height - this.radius * 2.1;
 
-            this.DANGER_ROW = Math.max(9, Math.floor((this.shooterY - this.radius * 2.6) / this.rowHeight));
+            const maxPossibleRows = Math.max(8, Math.floor((this.shooterY - this.radius * 2.2) / this.rowHeight));
+            this.MAX_ROWS = Math.max(this.MAX_ROWS, maxPossibleRows + 3);
+            this.DANGER_ROW = Math.max(7, Math.min(maxPossibleRows, Math.floor((this.shooterY - this.radius * 2.7) / this.rowHeight)));
         }
 
         setGameMode(mode) {
@@ -1097,9 +1086,6 @@
             this.saveGameState();
         }
 
-        /**
-         * Genera una nueva oleada en modo Reloj al limpiar todo el tablero
-         */
         spawnTimedWave() {
             const colorCount = 5;
             const startRows = 5;
@@ -1112,9 +1098,6 @@
             this.sanitizeBoard();
         }
 
-        /**
-         * Alterna la pausa del juego
-         */
         togglePause() {
             if (this.state === 'MENU' || this.state === 'LEVEL_COMPLETE' || this.state === 'GAME_OVER') return;
 
@@ -1126,7 +1109,7 @@
                 this.state = 'PAUSED';
                 this.showOverlay(
                     'Juego en Pausa',
-                    'Tómate un respiro...',
+                    'Tómate un respiro. Tu partida y progreso están guardados.',
                     'Continuar',
                     '',
                     () => this.togglePause()
@@ -1167,9 +1150,6 @@
             }
         }
 
-        /**
-         * Selecciona o desactiva un poder especial antes de disparar
-         */
         selectPower(powerType) {
             if (this.state !== 'AIMING') return;
             if (this.activePower === powerType) {
@@ -1228,9 +1208,6 @@
             this.saveGameState();
         }
 
-        /**
-         * Vincula eventos de ratón, pantalla táctil y botones
-         */
         bindEvents() {
             window.addEventListener('resize', () => this.resizeCanvas());
 
@@ -1522,7 +1499,6 @@
 
             if (this.state === 'PAUSED') return;
 
-            // Temporizadores de modos Reloj e Infinito
             if (this.state === 'AIMING' || this.state === 'SHOOTING') {
                 if (this.gameMode === 'timed') {
                     this.timeLeft = Math.max(0, this.timeLeft - dt);
@@ -1711,7 +1687,7 @@
                     return false;
                 }
             }
-
+            
             this.grid[r][c] = proj.color;
             this.sound.playSnap();
 
@@ -1926,9 +1902,6 @@
             }
         }
 
-        /**
-         * Añade una fila nueva en la parte superior
-         */
         dropNewRow() {
             const presentColors = [];
             for (let r = 0; r < this.MAX_ROWS; r++) {
@@ -1975,10 +1948,11 @@
         checkDangerLine() {
             const dangerY = this.radius + 4 + (this.DANGER_ROW - 0.5) * this.rowHeight;
             for (let r = 0; r < this.MAX_ROWS; r++) {
-                for (let c = 0; c < this.getColsInRow(r); c++) {
-                    if (this.grid[r][c] !== null) {
+                const cols = this.getColsInRow(r);
+                for (let c = 0; c < cols; c++) {
+                    if (this.grid[r] && this.grid[r][c] !== null) {
                         const pos = this.getCellCenter(r, c);
-                        if (pos.y + this.radius * 0.85 >= dangerY) {
+                        if (pos.y + this.radius * 0.65 >= dangerY) {
                             return true;
                         }
                     }
@@ -2200,6 +2174,7 @@
                 : 'rgba(96, 165, 250, 0.45)';
             ctx.stroke();
             ctx.restore();
+
             if (this.state === 'MENU' || this.state === 'AIMING' || this.state === 'PAUSED') {
                 this.drawSpecialOrNormalBubble(this.shooterX, this.shooterY, this.radius - 1, this.currentColor, this.activePower);
             }
