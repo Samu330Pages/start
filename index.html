@@ -443,7 +443,7 @@
       background: rgba(255, 255, 255, 0.12);
     }
 
-    /* Mascota 3D BMO */
+    /* 3D BMO */
     #bmo-pet {
       position: fixed;
       left: 0;
@@ -469,7 +469,7 @@
       pointer-events: auto;
     }
 
-    /* Segundo modelo 3D: Miyazawa */
+    /* 3D Miyazawa */
     #miyazawa-pet {
       position: fixed;
       left: 0;
@@ -685,17 +685,17 @@
     </section>
   </main>
 
-  <!-- Mascota 3D BMO -->
+  <!-- 3D BMO -->
   <div id="bmo-pet" aria-label="Mascota 3D BMO">
     <canvas id="bmo-canvas"></canvas>
   </div>
-  <div id="bmo-bubble" class="pet-bubble">¡Hola!</div>
+  <div id="bmo-bubble" class="pet-bubble">¡Hola! 😊</div>
 
-  <!-- Segundo modelo 3D: Miyazawa -->
+  <!-- 3D Miyazawa -->
   <div id="miyazawa-pet" aria-label="Modelo 3D Miyazawa">
     <canvas id="miyazawa-canvas"></canvas>
   </div>
-  <div id="miyazawa-bubble" class="pet-bubble">¡Llegué!</div>
+  <div id="miyazawa-bubble" class="pet-bubble">¡Llegué! 💖</div>
 
   <script>
     document.addEventListener('contextmenu', (e) => e.preventDefault(), { passive: false });
@@ -777,7 +777,7 @@
       icon.classList.toggle('fa-sun', !isDark);
       icon.classList.toggle('fa-moon', isDark);
       if (window.FontAwesome) window.FontAwesome.dom.i2svg();
-      window.sayBmo(isDark ? 'Modo noche activado 🌙' : '¡Qué brillo de día! ☀️');
+      window.sayBmo(isDark ? 'Modo noche activado 🌙' : '¡De vuelta al día! ☀️');
     }
     themeToggle.addEventListener('click', toggleTheme);
     themeToggle.addEventListener('keydown', (e) => {
@@ -826,7 +826,6 @@
       document.getElementById('icon-up').style.display = 'none';
     });
 
-    // Reproductor musical (independiente de la voz de Miyazawa)
     const audio = new Audio();
     const playBtn = document.getElementById('play-btn');
     const songTitle = document.getElementById('song-title');
@@ -868,7 +867,7 @@
         await audio.play();
         isPlaying = true;
         updatePlayButton();
-        window.sayBmo('¡Subiendo el volumen! 🎶');
+        window.sayBmo('Subeleeeee!!! 🎶');
       } catch (err) {
         if (err.name !== 'AbortError') console.error('Error al reproducir:', err);
       }
@@ -976,7 +975,6 @@
     const MIYAZAWA_URL = './main/images/miyazawa.glb';
     const MIYAZAWA_DELAY_MS = 2400;
 
-    // --- Control anti-encimamiento de audios de voz ---
     const voiceAudio = new Audio();
     voiceAudio.preload = 'auto';
     let voiceToken = 0;
@@ -1014,7 +1012,6 @@
       }
     }
 
-    // --- Efectos cortos de BMO (teclas robóticas y rebote) ---
     let audioCtx = null;
     function getAudioCtx() {
       if (!audioCtx) {
@@ -1072,7 +1069,6 @@
       osc.stop(now + 0.1);
     }
 
-    // --- Helper de escena 3D ---
     function createPetScene(canvas, { scaleTarget = 2.0, fovDistMult = 1.35, minDist = 2.0 } = {}) {
       const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
       renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1244,11 +1240,11 @@
 
     const BMO_CLICK_ANIMS = ['Hide', 'Chat1', 'Chat2', 'Chat3', 'Chat4'];
     const BMO_CHAT_LINES = {
-      Hide: ['¡No estoy aquí! 🫣', 'Modo camuflaje...', 'Shhh, nadie me vio.'],
-      Chat1: ['¡Beep boop! ¿Qué jugamos? 🎮', 'Sistema al 100%, Samu ✨'],
-      Chat2: ['¡No me lances tan fuerte! 😅', 'Procesando chiste...'],
-      Chat3: ['Click-clack, teclas robóticas 🤖', 'Batería llena ⚡'],
-      Chat4: ['¡Salu2 desde tu pantalla! 😎', 'Todo chill por acá.']
+      Hide: ['¡No estoy! 🫣', 'Bye byee...', 'Shhh, ya me fuí.'],
+      Chat1: ['Quierés jugár? 🎮', 'Saluda a Samu ✨'],
+      Chat2: ['Sabías que puedes lanzarme? 🏀', '⚠️ ERROR...'],
+      Chat3: ['Te gusta Miyasawa? 😉', 'Batería baja 🪫'],
+      Chat4: ['Ya probaste los minijuegos? 🤨', 'Sigue a Samu en Instagram porfa 😉']
     };
 
     const bmoScene = createPetScene(bmoCanvas, { scaleTarget: 2.0, fovDistMult: 1.35, minDist: 2.0 });
@@ -1368,7 +1364,7 @@
     setTimeout(() => sayBmo('¡BMO listo! 🚀', 2800), 500);
 
     // =========================================================
-    // 2) MIYAZAWA (posición separada + voz sin encimar)
+    // 2) MIYAZAWA
     // =========================================================
     const miyaWrap = document.getElementById('miyazawa-pet');
     const miyaCanvas = document.getElementById('miyazawa-canvas');
@@ -1377,8 +1373,8 @@
 
     const MIYA_IDLE_LINES = [
       { text: 'Y si vamos por tacos 🌮? Digo... Y si vas?', audio: './main/audio/tacos.mp3' },
-      { text: 'Que aburrimiento... Hagamos algo!', audio: './main/audio/algo.mp3' },
-      { text: 'Oye, ya saludaste a Samu en éstos días?', audio: './main/audio/saludo.mp3' }
+      { text: 'Que aburrimiento... Hagamos algo! 🥰', audio: './main/audio/algo.mp3' },
+      { text: 'Oye, ya saludaste a Samu en éstos días? 🤔💞', audio: './main/audio/saludo.mp3' }
     ];
 
     const MIYA_TOUCH_ANIMS = [
@@ -1410,11 +1406,9 @@
       const maxX = Math.max(0, window.innerWidth - mw);
       const maxY = Math.max(76, window.innerHeight - mh);
 
-      // Esquina inferior derecha por defecto
       let targetX = Math.max(16, maxX - 16);
       let targetY = Math.max(76, maxY - 12);
 
-      // Si BMO está en esa misma esquina, mueve a Miyazawa arriba a la derecha o a la izquierda
       const overlapsBmo =
         Math.abs(targetX - bmoX) < (mw + bmoWrap.clientWidth) * 0.55 &&
         Math.abs(targetY - bmoY) < (mh + bmoWrap.clientHeight) * 0.55;
@@ -1439,8 +1433,7 @@
     }
 
     function triggerMiyaIdleVoice() {
-      // No siempre habla en idle (60% de probabilidad) y nunca encime audios
-      if (voiceBusy || Math.random() > 0.6) return;
+      if (voiceBusy || Math.random() > 0.8) return;
       const pick = MIYA_IDLE_LINES[Math.floor(Math.random() * MIYA_IDLE_LINES.length)];
       sayMiya(pick.text, 4200);
       playVoiceLine(pick.audio, { interrupt: false });
@@ -1505,7 +1498,7 @@
         const afterAnim = MIYA_AFTER_TOUCH_ANIMS[Math.floor(Math.random() * MIYA_AFTER_TOUCH_ANIMS.length)];
 
         if (touchAnim === 'ani_lobby_idle_2') {
-          sayMiya('~ aire ~ 🍃', 2600);
+          sayMiya('Oye!! que haces! 😳', 2600);
           playVoiceLine('./main/audio/aire.mp3', { interrupt: true });
         } else {
           sayMiya('Jeje, ¿me llamabas? ♡', 2200);
@@ -1532,7 +1525,7 @@
     });
 
     // =========================================================
-    // 3) Loop principal unificado
+    // 3) Loop principal
     // =========================================================
     const clock = new THREE.Clock();
     const GRAVITY = 1250;
