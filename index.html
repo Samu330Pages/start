@@ -3,784 +3,837 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Samu330</title>
   <link rel="shortcut icon" href="https://cdn-icons-png.flaticon.com/512/4663/4663426.png" />
   <meta property="og:image" content="https://wallpapercave.com/wp/2HXC2I9.jpg" />
   <meta name="description" content="Descarga fácilmente multimedia de diversas plataformas, crea conversaciones falsa de WhatsApp y diviértete con múltiples minijuegos!!">
   <meta name="author" content="Samu330" />
   <meta name="copyright" content="Samu330" />
-  <meta name="keywords" content="samu330, juegos, game, online, clicker, descargar videos youtube, descargador, downnloader, media downloader, descargar facebok, descargar tiktok, descargar videos, descargar spotify" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js"></script>
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
   <style>
     :root {
       --bg-img: url('./main/images/light.jpg');
-      --card-bg: rgba(255, 255, 255, 0.15);
-      --text-color: black;
-      --menu-bkg: rgba(250, 250, 250, 0.8);
-      --seek-color: rgba(0, 0, 0, 0.4);
+      --glass-bg: rgba(255, 255, 255, 0.22);
+      --glass-border: rgba(255, 255, 255, 0.48);
+      --glass-shine: rgba(255, 255, 255, 0.58);
+      --text-color: #111318;
+      --muted-text: rgba(17, 19, 24, 0.78);
+      --menu-bg: rgba(248, 250, 252, 0.95);
+      --btn-bg: rgba(15, 18, 26, 0.86);
+      --btn-text: #ffffff;
+      --overlay: rgba(255, 255, 255, 0.08);
     }
 
     .dark-theme {
       --bg-img: url('./main/images/dark.jpg');
-      --card-bg: rgba(0, 0, 0, 0.4);
-      --text-color: #f0f0f0;
-      --menu-bkg: rgba(0, 0, 0, 0.8);
-      --seek-color: rgba(255, 255, 255, 0.2);
+      --glass-bg: rgba(16, 18, 26, 0.34);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-shine: rgba(255, 255, 255, 0.22);
+      --text-color: #f4f6fb;
+      --muted-text: rgba(244, 246, 251, 0.78);
+      --menu-bg: rgba(18, 20, 28, 0.96);
+      --btn-bg: rgba(255, 255, 255, 0.18);
+      --btn-text: #ffffff;
+      --overlay: rgba(0, 0, 0, 0.14);
     }
 
-    * {
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-      -webkit-tap-highlight-color: transparent;
-      outline: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
     }
 
-    button:focus,
-    .lang-display:focus,
-    .theme-switch:focus,
-    .social-btn:focus {
-      outline: none !important;
-      box-shadow: none !important;
-    }
-
+    html,
     body {
       margin: 0;
-      font-family: sans-serif;
-      overflow-x: hidden;
+      padding: 0;
+      min-height: 100%;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       color: var(--text-color);
-      background: #000;
-    }
-
-    #app {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 80px 20px;
-      gap: 25px;
-      min-height: 100vh;
+      background: transparent;
+      overflow-x: hidden;
+      touch-action: pan-y;
     }
 
     #bg-image {
       position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      object-fit: cover;
-      z-index: -1;
+      inset: 0;
+      z-index: 0;
       background-image: var(--bg-img);
       background-size: cover;
       background-position: center;
+      transform: translateZ(0);
+      transition: background-image 0.3s ease;
+    }
+
+    #bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: var(--overlay);
+      pointer-events: none;
+    }
+
+    .glass {
+      position: relative;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(11px) saturate(135%);
+      -webkit-backdrop-filter: blur(11px) saturate(135%);
+      box-shadow:
+        inset 0 1px 0 var(--glass-shine),
+        0 12px 30px rgba(0, 0, 0, 0.22);
     }
 
     .glass-header {
-      grid-column: 1 / -1;
       position: fixed;
-      top: 0;
-      width: 100%;
-      height: 60px;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(1140px, calc(100% - 24px));
+      height: 56px;
+      padding: 0 18px;
+      border-radius: 999px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 25px;
-      box-sizing: border-box;
-      z-index: 100;
+      z-index: 200;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .fps-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: #22ff77;
+      background: rgba(0, 0, 0, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.18);
     }
 
     .custom-dropdown {
       position: relative;
-      cursor: pointer;
     }
 
     .lang-display {
-      background: rgba(255, 255, 255, 0.2);
-      padding: 5px 12px;
-      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
       font-size: 12px;
+      font-weight: 600;
+      color: var(--text-color);
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid var(--glass-border);
+      cursor: pointer;
     }
 
     .dropdown-menu {
       position: absolute;
-      top: 40px;
+      top: 42px;
       right: 0;
-      background: var(--menu-bkg);
-      border-radius: 12px;
-      margin-top: 5px;
-      width: 100px;
+      width: 138px;
+      border-radius: 16px;
+      background: var(--menu-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
       display: none;
       flex-direction: column;
-      z-index: 999;
+      overflow: hidden;
+      z-index: 300;
+    }
+
+    .dropdown-menu.open {
+      display: flex;
     }
 
     .lang-option {
-      padding: 5px;
-      text-align: center;
-      border-bottom: 1px solid #333;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(128, 128, 128, 0.18);
+    }
+
+    .lang-option:last-child {
+      border-bottom: none;
+    }
+
+    .lang-option:hover {
+      background: rgba(255, 255, 255, 0.12);
     }
 
     .theme-switch {
-      width: 50px;
-      height: 25px;
-      background: rgba(255, 255, 255, 0.2);
-      border-radius: 25px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
+      width: 52px;
+      height: 28px;
       padding: 0 5px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid var(--glass-border);
+      cursor: pointer;
+      transition: background 0.2s ease;
     }
 
-    .dark-theme-active {
-      background: #333;
+    .theme-switch.dark-theme-active {
       justify-content: flex-end;
+      background: rgba(30, 35, 50, 0.85);
     }
 
-    .card {
-      width: 20rem;
-      height: 13rem;
-      background: var(--card-bg);
-      border-radius: 20px;
-      backdrop-filter: blur(10px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-    }
-
-    .glass-btn {
-      margin-top: 20px !important;
-      width: 150px;
-      height: 45px;
-      z-index: 10;
-      cursor: pointer;
-      color: var(--text-color);
-      font-weight: bold;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 25px;
-      background: rgba(255, 255, 255, 0.2);
-      text-decoration: none;
-    }
-
-    .social-bar {
-      grid-column: 1 / -1;
-      margin-top: 20px;
-      width: 250px !important;
-      height: 60px !important;
-      display: flex !important;
-      justify-content: center !important;
-      align-items: center !important;
-      gap: 15px !important;
-      margin-top: 40px !important;
-    }
-
-    .social-btn {
-      cursor: pointer;
-      font-size: 1.8rem;
-      color: var(--text-color);
-      transition: transform 0.2s;
-    }
-
-    .social-btn:hover {
-      transform: scale(1.2);
-    }
-
-    canvas {
-      pointer-events: none !important;
-    }
-
-    .button {
-      cursor: pointer;
-      padding: 0.4em;
-      font-size: 0.9em;
-      width: 6em;
-      aspect-ratio: 1/0.25;
-      color: white;
-      background: #010101;
-      background-size: cover;
-      background-blend-mode: overlay;
-      border-radius: 0.8em;
-      outline: 0.1em solid #353535;
-      border: 0;
-      box-shadow: 0 0 1em 1em rgba(0, 0, 0, 0.1);
-      transition: all 0.3s ease-in-out;
+    #app {
       position: relative;
-    }
-
-    .button:hover {
-      transform: scale(1.1);
-      box-shadow: 0 0 1em 0.45em rgba(0, 0, 0, 0.1);
-      background: linear-gradient(45deg, #212121, #252525);
-      background: radial-gradient(circle at bottom,
-          rgba(50, 100, 180, 0.5) 10%,
-          #212121 70%);
-      outline: 0;
-    }
-
-    #loader {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: #000;
-      z-index: 9999;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      transition: opacity 0.5s ease;
-    }
-
-    .spinner {
-      width: 50px;
-      height: 50px;
-      border: 5px solid #333;
-      border-top: 5px solid #fff;
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-    }
-
-    @keyframes spin {
-      0% {
-        transform: rotate(0deg);
-      }
-
-      100% {
-        transform: rotate(360deg);
-      }
+      z-index: 2;
+      width: min(1140px, 100%);
+      margin: 0 auto;
+      padding: 86px 16px 68px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+      align-items: stretch;
     }
 
     .music-player {
-      width: 20rem;
-      height: 210px;
-      padding: 20px;
-      gap: 10px;
+      grid-column: 1 / -1;
+      justify-self: center;
+      width: min(560px, 100%);
+      border-radius: 28px;
+      padding: 20px 22px;
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      box-sizing: border-box;
+      gap: 16px;
     }
 
-    .music-text {
-      overflow: hidden;
-      width: 100%;
-      text-align: left;
-    }
-
-    .music-text h3 {
-      margin: 0;
-      font-size: 1rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .music-text p {
-      margin: 0;
-      font-size: 0.8rem;
-      opacity: 0.7;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .music-info {
+    .music-top {
       display: flex;
       align-items: center;
-      gap: 15px;
-      width: 100%;
+      gap: 16px;
+      min-width: 0;
     }
 
     .album-art {
-      width: 60px;
-      height: 60px;
-      border-radius: 10px;
-      background: #444;
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
       object-fit: cover;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--glass-border);
+      flex-shrink: 0;
+    }
+
+    .music-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .music-meta h2,
+    .music-meta p {
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .music-meta h2 {
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .music-meta p {
+      margin-top: 4px;
+      font-size: 0.86rem;
+      color: var(--muted-text);
     }
 
     .music-controls {
       display: flex;
-      justify-content: center;
       align-items: center;
-      gap: 20px;
-      margin-top: 10px;
+      justify-content: center;
+      gap: 18px;
     }
 
     .circle-btn {
-      width: 45px;
-      height: 45px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
-      background: var(--card-bg);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.18);
       color: var(--text-color);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      font-size: 1.1rem;
+      display: grid;
+      place-items: center;
       cursor: pointer;
-      font-size: 1.2rem;
-      transition: background 0.3s;
+      transition: transform 0.15s ease, background 0.2s ease;
     }
 
-    .circle-btn:hover {
-      background: rgba(255, 255, 255, 0.3);
+    .circle-btn.primary {
+      width: 56px;
+      height: 56px;
+      font-size: 1.25rem;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+    }
+
+    .circle-btn:active {
+      transform: scale(0.94);
+    }
+
+    .card {
+      border-radius: 24px;
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      text-align: center;
+      min-height: 196px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.65);
+    }
+
+    .card-icon {
+      font-size: 2.5rem;
+      line-height: 1;
+    }
+
+    .card h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 118px;
+      padding: 10px 18px;
+      border-radius: 14px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--btn-text);
+      background: var(--btn-bg);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .action-btn:hover {
+      transform: scale(1.04);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .social-bar {
+      grid-column: 1 / -1;
+      justify-self: center;
+      width: min(420px, 100%);
+      height: 60px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      padding: 0 14px;
+    }
+
+    .social-btn {
+      background: none;
+      border: none;
+      color: var(--text-color);
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 8px;
+      transition: transform 0.18s ease;
+    }
+
+    .social-btn:hover {
+      transform: scale(1.18);
+    }
+
+    .model-section {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
     }
 
     .model-container {
-      width: 20rem;
-      height: 300px;
-      background: var(--card-bg);
-      border-radius: 20px;
+      width: min(520px, 100%);
+      height: 320px;
+      border-radius: 26px;
       overflow: hidden;
-      margin: 20px auto;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-      display: flex;
-      justify-content: center;
-      align-items: center;
     }
 
     .model-selector-container {
       position: relative;
-      display: inline-block;
-      margin-top: 10px;
+      display: inline-flex;
+      justify-content: center;
     }
 
     .dropdown-menu-models {
       position: absolute;
-      bottom: 100%;
-      margin-bottom: 10px;
-      right: 0;
-      background: var(--menu-bkg);
-      border-radius: 12px;
-      width: 100px;
+      bottom: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 210px;
+      max-height: 250px;
+      overflow-y: auto;
+      border-radius: 16px;
+      background: var(--menu-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
       display: none;
       flex-direction: column;
-      z-index: 999;
+      z-index: 300;
+    }
+
+    .dropdown-menu-models.open {
+      display: flex;
     }
 
     .model-option {
-      padding: 5px;
+      padding: 10px 12px;
+      font-size: 13px;
       text-align: center;
-      border-bottom: 1px solid #333;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(128, 128, 128, 0.18);
     }
 
-    .info-display {
-      background: rgba(255, 255, 255, 0.1);
-      padding: 5px 10px;
-      border-radius: 25px;
-      color: lime;
-      font-family: monospace;
+    .model-option:last-child {
+      border-bottom: none;
+    }
+
+    .model-option:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Mascota 3D BMO */
+    #bmo-pet {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 142px;
+      height: 156px;
+      z-index: 400;
+      touch-action: none;
+      cursor: grab;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
+      transform: translate3d(24px, 400px, 0);
+      will-change: transform;
+    }
+
+    #bmo-pet.dragging {
+      cursor: grabbing;
+    }
+
+    #bmo-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: auto;
+    }
+
+    /* Segundo modelo 3D: Miyazawa */
+    #miyazawa-pet {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 170px;
+      height: 210px;
+      z-index: 405;
+      touch-action: none;
+      cursor: grab;
+      opacity: 0;
+      pointer-events: none;
+      filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.42));
+      transition: opacity 0.55s ease;
+      will-change: transform, opacity;
+    }
+
+    #miyazawa-pet.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #miyazawa-pet.dragging {
+      cursor: grabbing;
+    }
+
+    #miyazawa-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: auto;
+    }
+
+    .pet-bubble {
+      position: fixed;
+      z-index: 420;
+      max-width: 230px;
+      padding: 8px 12px;
+      border-radius: 16px 16px 16px 4px;
+      background: rgba(20, 22, 32, 0.92);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
       font-size: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      backdrop-filter: blur(5px);
+      line-height: 1.35;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .pet-bubble.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 520px) {
+      .glass-header {
+        padding: 0 12px;
+      }
+
+      .music-player {
+        padding: 16px;
+        border-radius: 24px;
+      }
+
+      .album-art {
+        width: 56px;
+        height: 56px;
+      }
+
+      #bmo-pet {
+        width: 118px;
+        height: 132px;
+      }
+
+      #miyazawa-pet {
+        width: 140px;
+        height: 178px;
+      }
     }
   </style>
 </head>
 
 <body>
-  <div id="loader">
-    <div class="spinner"></div>
-  </div>
-  <div id="app">
-    <div id="bg-image"></div>
-    <header class="glass-header"
-      data-config='{"blurAmount": 0, "cornerRadius": 20, "chromAberration": 0.2, "refraction": 1, "zRadius": 10}'>
-      <span id="header-text" style="font-weight: bold;">Samu330 🌮</span>
-      <div style="display: flex; gap: 10px;">
-        <div id="fps-counter" class="info-display">60 FPS</div>
-        <div class="custom-dropdown">
-          <div id="lang-btn" class="lang-display">
-            <img id="flags" src="https://flagcdn.com/40x30/mx.png" width="15">
-            <span id="lang-text" style="margin: 0 5px;">MX</span>
-            <i class="fas fa-chevron-down" id="icon-down"></i>
-            <i class="fas fa-chevron-up" id="icon-up" style="display: none;"></i>
-          </div>
-          <div id="lang-menu" class="dropdown-menu">
-            <div class="lang-option" data-lang="mx">
-              <img src="https://flagcdn.com/40x30/mx.png" width="20"> Español
-            </div>
-            <div class="lang-option" data-lang="us">
-              <img src="https://flagcdn.com/40x30/us.png" width="20"> English
-            </div>
-            <div class="lang-option" data-lang="id">
-              <img src="https://flagcdn.com/40x30/id.png" width="20"> Indo
-            </div>
-            <div class="lang-option" data-lang="cn">
-              <img src="https://flagcdn.com/40x30/cn.png" width="20"> 汉语
-            </div>
-            <div class="lang-option" data-lang="ae">
-              <img src="https://flagcdn.com/40x30/ae.png" width="20"> عربي
-            </div>
-          </div>
-        </div>
-        <div id="theme-toggle" class="theme-switch">
-          <i id="theme-icon" class="fa-solid fa-sun" style="color: #ffd700;"></i>
+  <div id="bg-image"></div>
+  <div id="bg-vignette"></div>
+
+  <header class="glass glass-header">
+    <span id="header-text" style="font-weight: 700;">Samu330 🌮</span>
+    <div class="header-controls">
+      <div id="fps-counter" class="fps-pill">60 FPS</div>
+      <div class="custom-dropdown">
+        <button id="lang-btn" class="lang-display" type="button">
+          <img id="flags" src="https://flagcdn.com/40x30/mx.png" width="16" alt="MX">
+          <span id="lang-text">MX</span>
+          <i class="fas fa-chevron-down" id="icon-down"></i>
+          <i class="fas fa-chevron-up" id="icon-up" style="display: none;"></i>
+        </button>
+        <div id="lang-menu" class="dropdown-menu">
+          <div class="lang-option" data-lang="mx"><img src="https://flagcdn.com/40x30/mx.png" width="18" alt=""> Español</div>
+          <div class="lang-option" data-lang="us"><img src="https://flagcdn.com/40x30/us.png" width="18" alt=""> English</div>
+          <div class="lang-option" data-lang="id"><img src="https://flagcdn.com/40x30/id.png" width="18" alt=""> Indo</div>
+          <div class="lang-option" data-lang="cn"><img src="https://flagcdn.com/40x30/cn.png" width="18" alt=""> 汉语</div>
+          <div class="lang-option" data-lang="ae"><img src="https://flagcdn.com/40x30/ae.png" width="18" alt=""> عربي</div>
         </div>
       </div>
-    </header>
-    <div class="card music-player"
-      data-config='{"blurAmount": 0.40, "cornerRadius": 20, "chromAberration": 0.2, "refraction": 1, "shadowOpacity": 0.70}'>
-      <div class="music-info">
-        <img id="song-art" class="album-art" src="./main/images/no-artwork.png">
-        <div class="music-text">
-          <h3 id="song-title">Cargando...</h3>
+      <div id="theme-toggle" class="theme-switch" role="button" tabindex="0" aria-label="Cambiar tema">
+        <i id="theme-icon" class="fa-solid fa-sun" style="color: #ffd700;"></i>
+      </div>
+    </div>
+  </header>
+
+  <main id="app">
+    <section class="glass music-player" aria-label="Reproductor de música">
+      <div class="music-top">
+        <img id="song-art" class="album-art" src="./main/images/no-artwork.png" alt="Portada">
+        <div class="music-meta">
+          <h2 id="song-title">Cargando...</h2>
           <p id="song-artist">Artista</p>
         </div>
       </div>
       <div class="music-controls">
-        <button class="circle-btn" id="prev-btn">
+        <button class="circle-btn" id="prev-btn" type="button" aria-label="Anterior">
           <i class="fa-solid fa-backward"></i>
         </button>
-        <button class="circle-btn" id="play-btn">
+        <button class="circle-btn primary" id="play-btn" type="button" aria-label="Reproducir">
           <i class="fa-solid fa-play"></i>
         </button>
-        <button class="circle-btn" id="next-btn">
+        <button class="circle-btn" id="next-btn" type="button" aria-label="Siguiente">
           <i class="fa-solid fa-forward"></i>
         </button>
       </div>
-    </div>
-    <div class="card"
-      data-config='{"blurAmount": 0.40, "chromAberration": 0.2, "refraction": 1, "shadowOpacity": 0.70}'>
-      <i class="fas fa-download" style="font-size: 3rem"></i>
-      <h1 id="media-DL">Media Downloader</h1>
-      <a id="btn-DL" class="button" href="./dl/">Entrar</a>
-    </div>
-    <div class="card"
-      data-config='{"blurAmount": 0.40, "chromAberration": 0.2, "refraction": 1, "shadowOpacity": 0.70}'>
-      <i class="fab fa-whatsapp" style="font-size: 3rem"></i>
-      <h1 id="tt-WAG">WhatsApp Falso</h1>
-      <a id="btn-WAG" class="button" href="./whatsapp/">Generar</a>
-    </div>
-    <div class="card"
-      data-config='{"blurAmount": 0.40, "chromAberration": 0.2, "refraction": 1, "shadowOpacity": 0.70}'>
-      <i class="fas fa-train" style="font-size: 3rem"></i>
-      <h1 id="tt-SF">Subway Surfers</h1>
-      <a id="btn-SF" class="button" href="./games/surf">Jugar</a>
-    </div>
-    <div class="card"
-      data-config='{"blurAmount": 0.40, "chromAberration": 0.2, "refraction": 1, "shadowOpacity": 0.70}'>
-      <i class="fas fa-gamepad" style="font-size: 3rem"></i>
-      <h1 id="tt-MG">Más juegos...</h1>
-      <a id="btn-MG" class="button" href="./games/more">Descubrir</a>
-    </div>
-    <div class="card"
-      data-config='{"blurAmount": 0.40, "chromAberration": 0.2, "refraction": 1, "shadowOpacity": 0.70}'>
-      <i class="fas fa-arrow-pointer" style="font-size: 3rem"></i>
-      <h1 id="tt-CC">Cactus Clicker</h1>
-      <a id="btn-CC" class="button" href="./Cactus/">Jugar</a>
-    </div>
-    <div class="card"
-      data-config='{"blurAmount": 0.40, "chromAberration": 0.2, "refraction": 1, "shadowOpacity": 0.70}'>
-      <i class="fas fa-bus" style="font-size: 3rem"></i>
-      <h1 id="tt-DM">Driver Mad</h1>
-      <a id="btn-DM" class="button" href="./games/drive mad/">Jugar</a>
-    </div>
-    <div class="card"
-      data-config='{"blurAmount": 0.40, "chromAberration": 0.2, "refraction": 1, "shadowOpacity": 0.70}'>
-      <i class="fas fa-bowling-ball" style="font-size: 3rem"></i>
-      <h1 id="tt-SB">Shooter Ball</h1>
-      <a id="btn-SB" class="button" href="./games/shooter/">Jugar</a>
-    </div>
-    <div class="glass-btn social-bar">
-      <div class="social-btn" data-url="https://facebook.com/sm330.io">
-        <i class="fab fa-facebook-f"></i>
-      </div>
-      <div class="social-btn" data-url="https://instagram.com/sm330.io">
-        <i class="fab fa-instagram"></i>
-      </div>
-      <div class="social-btn" data-url="https://wa.me/+529984907794">
-        <i class="fab fa-whatsapp"></i>
-      </div>
-      <div class="social-btn" data-url="https://tiktok.com/samu330ofc3">
-        <i class="fab fa-tiktok"></i>
-      </div>
-    </div>
-    <div class="model-container">
-      <model-viewer id="main-model" src="./main/3D/nothing-happened.glb" interaction-policy="allow-when-focused"
-        autoplay animation-name="animatedBySamu330" animation-crossfade="1000" auto-rotate camera-controls
-        shadow-intensity="1" poster="" loading="lazy" style="width: 100%; height: 100%;"></model-viewer>
-    </div>
-    <div class="model-selector-container">
-      <div style="height: 40px; width: 140px; display: flex; justify-content: center; align-items: center;"
-        id="model-btn" data-config='{"button": true, "cornerRadius": 24}'>Cambiar Modelo</div>
-      <div id="model-dropdown" class="dropdown-menu-models">
-        <div class="model-option" data-url="./main/main/3D/nothing-happened.glb">Zoro</div>
-        <div class="model-option" data-url="./main/3D/reiju.glb">Reiju</div>
-        <div class="model-option" data-url="./main/3D/boa_hancock_jump_force_uncensored.glb">Boa Hancock</div>
-        <div class="model-option" data-url="./main/3D/nami.glb">Nami</div>
-        <div class="model-option" data-url="./main/3D/one_piece_brook.glb">Brook</div>
-        <div class="model-option" data-url="./main/3D/one_piece_nico_robin.glb">Nico Robin</div>
-        <div class="model-option" data-url="./main/3D/one_piece_rebecca.glb">Rebecca</div>
-        <div class="model-option" data-url="./main/3D/roronoa_zoro.glb">Roronoa Zoro</div>
-        <div class="model-option" data-url="./main/3D/boa_hancock_jump_force_nude.glb">Boa Hancock 🔞</div>
-        <div class="model-option" data-url="./main/3D/nami_nsfw.glb">Nami 🔞</div>
-      </div>
-    </div>
-  </div>
-  <script type="module">
-    import {
-      LiquidGlass
-    } from './main/js/liquidglass.js';
-    let liquidInstance = null;
-    const backgrounds = ['./main/images/light.jpg', './main/images/dark.jpg'];
+    </section>
 
-    function preloadImages(array) {
-      array.forEach(src => {
-        new Image().src = src;
-      });
-    }
-    async function initEffects() {
-      updateCardConfigs();
-      document.querySelectorAll('canvas').forEach(c => c.remove());
-      liquidInstance = await LiquidGlass.init({
-        root: document.querySelector('#app'),
-        glassElements: document.querySelectorAll('#app > .glass-header, #app > .social-bar, .music-player, .model-selector-container'),
-      });
-      const loader = document.getElementById('loader');
-      if (loader) {
-        loader.style.opacity = '0';
-        setTimeout(() => loader.remove(), 500);
-      }
-    }
-    window.addEventListener('load', async () => {
-      preloadImages(backgrounds);
-      await new Promise(r => setTimeout(r, 300));
-      await initEffects();
+    <article class="glass card">
+      <i class="fas fa-download card-icon"></i>
+      <h1 id="media-DL">Media Downloader</h1>
+      <a id="btn-DL" class="action-btn" href="./dl/">Entrar</a>
+    </article>
+
+    <article class="glass card">
+      <i class="fab fa-whatsapp card-icon"></i>
+      <h1 id="tt-WAG">WhatsApp Falso</h1>
+      <a id="btn-WAG" class="action-btn" href="./whatsapp/">Generar</a>
+    </article>
+
+    <article class="glass card">
+      <i class="fas fa-train card-icon"></i>
+      <h1 id="tt-SF">Subway Surfers</h1>
+      <a id="btn-SF" class="action-btn" href="./games/surf">Jugar</a>
+    </article>
+
+    <article class="glass card">
+      <i class="fas fa-gamepad card-icon"></i>
+      <h1 id="tt-MG">Más juegos...</h1>
+      <a id="btn-MG" class="action-btn" href="./games/more">Descubrir</a>
+    </article>
+
+    <article class="glass card">
+      <i class="fas fa-arrow-pointer card-icon"></i>
+      <h1 id="tt-CC">Cactus Clicker</h1>
+      <a id="btn-CC" class="action-btn" href="./Cactus/">Jugar</a>
+    </article>
+
+    <article class="glass card">
+      <i class="fas fa-bus card-icon"></i>
+      <h1 id="tt-DM">Driver Mad</h1>
+      <a id="btn-DM" class="action-btn" href="./games/drive mad/">Jugar</a>
+    </article>
+
+    <article class="glass card">
+      <i class="fas fa-bowling-ball card-icon"></i>
+      <h1 id="tt-SB">Shooter Ball</h1>
+      <a id="btn-SB" class="action-btn" href="./games/shooter/">Jugar</a>
+    </article>
+
+    <nav class="glass social-bar" aria-label="Redes sociales">
+      <button class="social-btn" type="button" data-url="https://facebook.com/sm330.io" aria-label="Facebook">
+        <i class="fab fa-facebook-f"></i>
+      </button>
+      <button class="social-btn" type="button" data-url="https://instagram.com/sm330.io" aria-label="Instagram">
+        <i class="fab fa-instagram"></i>
+      </button>
+      <button class="social-btn" type="button" data-url="https://wa.me/+529984907794" aria-label="WhatsApp">
+        <i class="fab fa-whatsapp"></i>
+      </button>
+      <button class="social-btn" type="button" data-url="https://tiktok.com/samu330ofc3" aria-label="TikTok">
+        <i class="fab fa-tiktok"></i>
+      </button>
+    </nav>
+
+    <section class="model-section" aria-label="Visor 3D">
+      <div class="glass model-container">
+        <model-viewer id="main-model" interaction-policy="allow-when-focused" autoplay
+          animation-name="animatedBySamu330" animation-crossfade="1000" auto-rotate camera-controls
+          shadow-intensity="1" loading="lazy" style="width: 100%; height: 100%;"></model-viewer>
+      </div>
+      <div class="model-selector-container">
+        <button id="model-btn" class="action-btn" type="button">Cambiar Modelo</button>
+        <div id="model-dropdown" class="dropdown-menu-models">
+          <div class="model-option" data-url="./main/3D/nothing-happened.glb">Zoro</div>
+          <div class="model-option" data-url="./main/3D/reiju.glb">Reiju</div>
+          <div class="model-option" data-url="./main/3D/boa_hancock_jump_force_uncensored.glb">Boa Hancock</div>
+          <div class="model-option" data-url="./main/3D/nami.glb">Nami</div>
+          <div class="model-option" data-url="./main/3D/one_piece_brook.glb">Brook</div>
+          <div class="model-option" data-url="./main/3D/one_piece_nico_robin.glb">Nico Robin</div>
+          <div class="model-option" data-url="./main/3D/one_piece_rebecca.glb">Rebecca</div>
+          <div class="model-option" data-url="./main/3D/roronoa_zoro.glb">Roronoa Zoro</div>
+          <div class="model-option" data-url="./main/3D/boa_hancock_jump_force_nude.glb">Boa Hancock 🔞</div>
+          <div class="model-option" data-url="./main/3D/nami_nsfw.glb">Nami 🔞</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mascota 3D BMO -->
+  <div id="bmo-pet" aria-label="Mascota 3D BMO">
+    <canvas id="bmo-canvas"></canvas>
+  </div>
+  <div id="bmo-bubble" class="pet-bubble">¡Hola!</div>
+
+  <!-- Segundo modelo 3D: Miyazawa -->
+  <div id="miyazawa-pet" aria-label="Modelo 3D Miyazawa">
+    <canvas id="miyazawa-canvas"></canvas>
+  </div>
+  <div id="miyazawa-bubble" class="pet-bubble">¡Llegué!</div>
+
+  <script>
+    document.addEventListener('contextmenu', (e) => e.preventDefault(), { passive: false });
+    document.addEventListener('selectstart', (e) => e.preventDefault());
+    document.addEventListener('dragstart', (e) => e.preventDefault());
+    document.addEventListener('wheel', (e) => {
+      if (e.ctrlKey || e.metaKey) e.preventDefault();
+    }, { passive: false });
+
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', (e) => {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 280) e.preventDefault();
+      lastTouchEnd = now;
+    }, { passive: false });
+
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach((evt) => {
+      document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
     });
 
-    //TRADUCCION xD
     const translations = {
-      mx: {
-        header: "Samu330 🌮",
-        mediaDl: "Media Downloader",
-        btnDl: "Entrar",
-        ttWAG: "WhatsApp Falso",
-        ttSF: "Subway Surfers",
-        ttMG: "Más juegos...",
-        ttCC: "Cactus Clicker",
-        ttDM: "Driver Mad",
-        ttSB: "Shooter Ball",
-        btnSF: "Jugar",
-        btnWAG: "Generar",
-        btnMG: "Descubrir",
-        btnCC: "Jugar",
-        btnDM: "Jugar",
-        btnSB: "Jugar",
-        modelBtn: "Cambiar Modelo",
-        loading: "Cargando...",
-        xsong: "Canción desconocida!",
-        xartist: "Artista desconocido!"
-      },
-      us: {
-        header: "Samu330 🌭",
-        mediaDl: "Media Downloader",
-        btnDl: "Enter",
-        ttWAG: "WhatsApp Fake",
-        ttSF: "Subway Surfers",
-        ttMG: "More games...",
-        ttCC: "Cactus Clicker",
-        ttDM: "Driver Mad",
-        ttSB: "Shooter Ball",
-        btnSF: "Play",
-        btnWAG: "Generate",
-        btnMG: "Enter",
-        btnCC: "Play",
-        btnDM: "Play",
-        btnSB: "Play",
-        modelBtn: "Change Model",
-        loading: "Loading...",
-        xsong: "Unknown song!",
-        xartist: "Unknown artist!"
-      },
-      id: {
-        header: "Samu330 🇮🇩",
-        mediaDl: "Pengunduh Media",
-        btnDl: "Memasuki",
-        ttWAG: "WhatsApp Palsu",
-        ttSF: "Subway Surfers",
-        ttMG: "Permainan lainnya...",
-        ttCC: "Pengklik Kaktus",
-        ttDM: "Driver Mad",
-        ttSB: "Shooter Ball",
-        btnSF: "Bermain",
-        btnWAG: "Buat gambar",
-        btnMG: "Memasuki",
-        btnCC: "Bermain",
-        btnDM: "Bermain",
-        btnSB: "Bermain",
-        modelBtn: "Ubah Model 3D",
-        loading: "Memuat...",
-        xsong: "Lagu tidak dikenal!",
-        xartist: "Seniman tak dikenal!"
-      },
-      cn: {
-        header: "Samu330 🐉",
-        mediaDl: "媒体下载器",
-        btnDl: "进入",
-        ttWAG: "虚假 WhatsApp",
-        ttSF: "地铁跑酷",
-        ttMG: "其他游戏……",
-        ttCC: "仙人掌点击器",
-        ttDM: "疯狂驾驶",
-        ttSB: "泡泡射击",
-        btnSF: "开始游戏",
-        btnWAG: "生成照片",
-        btnMG: "进入",
-        btnCC: "开始游戏",
-        btnDM: "开始游戏",
-        btnSB: "开始游戏",
-        modelBtn: "更改 3D 模型",
-        loading: "加载中...",
-        xsong: "未知歌曲！",
-        xartist: "无名艺术家！"
-      },
-      ae: {
-        header: "Samu330 🐪",
-        mediaDl: "أداة تنزيل الوسائط",
-        btnDl: "لنَدخُل.",
-        ttWAG: "واتساب مزيف",
-        ttSF: "سيرفرز صب واي",
-        ttMG: "المزيد من الألعاب...",
-        ttCC: "كاكتوس كليكر",
-        ttDM: "درايفر ماد",
-        ttSB: "كرة التصويب",
-        btnSF: "العب اللعبة",
-        btnWAG: "أنشئ صورة",
-        btnMG: "اكتشف المزيد من الألعاب",
-        btnCC: "العب اللعبة",
-        btnDM: "العب اللعبة",
-        btnSB: "العب اللعبة",
-        modelBtn: "تغيير النموذج ثلاثي الأبعاد",
-        loading: "جارٍ الشحن...",
-        xsong: "أغنية غير معروفة!",
-        xartist: "فنان مجهول!"
-      }
+      mx: { header: "Samu330 🌮", mediaDl: "Media Downloader", btnDl: "Entrar", ttWAG: "WhatsApp Falso", ttSF: "Subway Surfers", ttMG: "Más juegos...", ttCC: "Cactus Clicker", ttDM: "Driver Mad", ttSB: "Shooter Ball", btnSF: "Jugar", btnWAG: "Generar", btnMG: "Descubrir", btnCC: "Jugar", btnDM: "Jugar", btnSB: "Jugar", modelBtn: "Cambiar Modelo", loading: "Cargando...", xsong: "Canción desconocida!", xartist: "Artista desconocido!" },
+      us: { header: "Samu330 🌭", mediaDl: "Media Downloader", btnDl: "Enter", ttWAG: "WhatsApp Fake", ttSF: "Subway Surfers", ttMG: "More games...", ttCC: "Cactus Clicker", ttDM: "Driver Mad", ttSB: "Shooter Ball", btnSF: "Play", btnWAG: "Generate", btnMG: "Enter", btnCC: "Play", btnDM: "Play", btnSB: "Play", modelBtn: "Change Model", loading: "Loading...", xsong: "Unknown song!", xartist: "Unknown artist!" },
+      id: { header: "Samu330 🇮🇩", mediaDl: "Pengunduh Media", btnDl: "Memasuki", ttWAG: "WhatsApp Palsu", ttSF: "Subway Surfers", ttMG: "Permainan lainnya...", ttCC: "Pengklik Kaktus", ttDM: "Driver Mad", ttSB: "Shooter Ball", btnSF: "Bermain", btnWAG: "Buat gambar", btnMG: "Memasuki", btnCC: "Bermain", btnDM: "Bermain", btnSB: "Bermain", modelBtn: "Ubah Model 3D", loading: "Memuat...", xsong: "Lagu tidak dikenal!", xartist: "Seniman tak dikenal!" },
+      cn: { header: "Samu330 🐉", mediaDl: "媒体下载器", btnDl: "进入", ttWAG: "虚假 WhatsApp", ttSF: "地铁跑酷", ttMG: "其他游戏……", ttCC: "仙人掌点击器", ttDM: "疯狂驾驶", ttSB: "泡泡射击", btnSF: "开始游戏", btnWAG: "生成照片", btnMG: "进入", btnCC: "开始游戏", btnDM: "开始游戏", btnSB: "开始游戏", modelBtn: "更改 3D 模型", loading: "加载中...", xsong: "未知歌曲！", xartist: "无名艺术家！" },
+      ae: { header: "Samu330 🐪", mediaDl: "أداة تنزيل الوسائط", btnDl: "لنَدخُل.", ttWAG: "واتساب مزيف", ttSF: "سيرفرز صب واي", ttMG: "المزيد من الألعاب...", ttCC: "كاكتوس كليكر", ttDM: "درايفر ماد", ttSB: "كرة التصويب", btnSF: "العب اللعبة", btnWAG: "أنشئ صورة", btnMG: "اكتشف المزيد من الألعاب", btnCC: "العب اللعبة", btnDM: "العب اللعبة", btnSB: "العب اللعبة", modelBtn: "تغيير النموذج ثلاثي الأبعاد", loading: "جارٍ الشحن...", xsong: "أغنية غير معروفة!", xartist: "فنان مجهول!" }
     };
 
     let currentLang = 'mx';
+    window.sayBmo = () => {};
 
-    document.querySelectorAll('.social-btn').forEach(btn => {
-      btn.addEventListener('click', () => window.open(btn.getAttribute('data-url'), '_blank'));
-    });
-    document.getElementById('lang-btn').addEventListener('click', () => {
-      const menu = document.getElementById('lang-menu');
-      const iconDown = document.getElementById('icon-down');
-      const iconUp = document.getElementById('icon-up');
-      const isVisible = menu.style.display === 'flex';
-      menu.style.display = isVisible ? 'none' : 'flex';
-      iconDown.style.display = isVisible ? 'inline-block' : 'none';
-      iconUp.style.display = isVisible ? 'none' : 'inline-block';
-    });
-    document.querySelectorAll('.lang-option').forEach(opt => {
-      opt.addEventListener('click', async (e) => {
-        const lang = e.target.getAttribute('data-lang');
-        currentLang = lang;
-        document.getElementById('lang-text').innerText = lang.toUpperCase();
-        document.getElementById('flags').src = `https://flagcdn.com/40x30/${lang}.png`;
-        document.getElementById('header-text').innerText = translations[lang].header;
-        document.getElementById('media-DL').innerText = translations[lang].mediaDl;
-        document.getElementById('btn-DL').innerText = translations[lang].btnDl;
-        document.getElementById('tt-WAG').innerText = translations[lang].ttWAG;
-        document.getElementById('tt-SF').innerText = translations[lang].ttSF;
-        document.getElementById('tt-MG').innerText = translations[lang].ttMG;
-        document.getElementById('tt-CC').innerText = translations[lang].ttCC;
-        document.getElementById('tt-DM').innerText = translations[lang].ttDM;
-        document.getElementById('tt-SB').innerText = translations[lang].ttSB;
-        document.getElementById('btn-SF').innerText = translations[lang].btnSF;
-        document.getElementById('btn-WAG').innerText = translations[lang].btnWAG;
-        document.getElementById('btn-MG').innerText = translations[lang].btnMG;
-        document.getElementById('btn-CC').innerText = translations[lang].btnCC;
-        document.getElementById('btn-DM').innerText = translations[lang].btnDM;
-        document.getElementById('btn-SB').innerText = translations[lang].btnSB;
-        document.getElementById('model-btn').innerText = translations[lang].modelBtn;
-        document.getElementById('lang-menu').style.display = 'none';
-        document.getElementById('icon-down').style.display = 'inline-block';
-        document.getElementById('icon-up').style.display = 'none';
-        await initEffects();
-      });
-    });
-    //
-    const liquidConfigs = {
-      darkM: '{"brightness": -0.3, "cornerRadius": 15, "chromAberration": 0.2, "refraction": 1, "shadowOpacity": 0.70}',
-      lightM: '{"cornerRadius": 15, "chromAberration": 0.2, "refraction": 1, "shadowOpacity": 0.70}',
-    };
-    //
-    function updateCardConfigs() {
-      const isDark = document.body.classList.contains('dark-theme');
-      document.querySelectorAll('.music-player').forEach(cardM => {
-        cardM.setAttribute('data-config', isDark ? liquidConfigs.darkM : liquidConfigs.lightM);
-      });
+    function applyTranslations(lang) {
+      const t = translations[lang] || translations.mx;
+      currentLang = lang;
+      document.getElementById('lang-text').textContent = lang.toUpperCase();
+      document.getElementById('flags').src = `https://flagcdn.com/40x30/${lang}.png`;
+      document.getElementById('header-text').textContent = t.header;
+      document.getElementById('media-DL').textContent = t.mediaDl;
+      document.getElementById('btn-DL').textContent = t.btnDl;
+      document.getElementById('tt-WAG').textContent = t.ttWAG;
+      document.getElementById('tt-SF').textContent = t.ttSF;
+      document.getElementById('tt-MG').textContent = t.ttMG;
+      document.getElementById('tt-CC').textContent = t.ttCC;
+      document.getElementById('tt-DM').textContent = t.ttDM;
+      document.getElementById('tt-SB').textContent = t.ttSB;
+      document.getElementById('btn-SF').textContent = t.btnSF;
+      document.getElementById('btn-WAG').textContent = t.btnWAG;
+      document.getElementById('btn-MG').textContent = t.btnMG;
+      document.getElementById('btn-CC').textContent = t.btnCC;
+      document.getElementById('btn-DM').textContent = t.btnDM;
+      document.getElementById('btn-SB').textContent = t.btnSB;
+      document.getElementById('model-btn').textContent = t.modelBtn;
     }
 
-    //FUNCION DE TEMAS
-    document.getElementById('theme-toggle').addEventListener('click', async () => {
-      document.body.classList.toggle('dark-theme');
-      const toggleBtn = document.getElementById('theme-toggle');
-      toggleBtn.classList.toggle('dark-theme-active');
-
-      const icon = document.getElementById('theme-icon');
-
-      if (icon) {
-        const isDark = document.body.classList.contains('dark-theme');
-
-        if (isDark) {
-          icon.classList.remove('fa-sun');
-          icon.classList.add('fa-moon');
-        } else {
-          icon.classList.remove('fa-moon');
-          icon.classList.add('fa-sun');
-        }
-
-        if (window.FontAwesome) window.FontAwesome.dom.i2svg();
-      }
-
-      await initEffects();
+    const langBtn = document.getElementById('lang-btn');
+    const langMenu = document.getElementById('lang-menu');
+    langBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = langMenu.classList.toggle('open');
+      document.getElementById('icon-down').style.display = open ? 'none' : 'inline-block';
+      document.getElementById('icon-up').style.display = open ? 'inline-block' : 'none';
     });
-    //
 
-    //MODELOS 3D
+    document.querySelectorAll('.lang-option').forEach((opt) => {
+      opt.addEventListener('click', () => {
+        applyTranslations(opt.dataset.lang);
+        langMenu.classList.remove('open');
+        document.getElementById('icon-down').style.display = 'inline-block';
+        document.getElementById('icon-up').style.display = 'none';
+      });
+    });
+
+    const themeToggle = document.getElementById('theme-toggle');
+    function toggleTheme() {
+      document.body.classList.toggle('dark-theme');
+      const isDark = document.body.classList.contains('dark-theme');
+      themeToggle.classList.toggle('dark-theme-active', isDark);
+      const icon = document.getElementById('theme-icon');
+      icon.classList.toggle('fa-sun', !isDark);
+      icon.classList.toggle('fa-moon', isDark);
+      if (window.FontAwesome) window.FontAwesome.dom.i2svg();
+      window.sayBmo(isDark ? 'Modo noche activado 🌙' : '¡Qué brillo de día! ☀️');
+    }
+    themeToggle.addEventListener('click', toggleTheme);
+    themeToggle.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleTheme();
+      }
+    });
+
+    document.querySelectorAll('.social-btn').forEach((btn) => {
+      btn.addEventListener('click', () => window.open(btn.dataset.url, '_blank', 'noopener,noreferrer'));
+    });
+
     const modelViewer = document.getElementById('main-model');
     const modelBtn = document.getElementById('model-btn');
     const modelDropdown = document.getElementById('model-dropdown');
-    const modelOptions = document.querySelectorAll('#model-dropdown .model-option');
     let isModelLoading = false;
 
-    modelBtn.addEventListener('click', () => {
-      if (isModelLoading) return;
-      const isVisible = modelDropdown.style.display === 'flex';
-      modelDropdown.style.display = isVisible ? 'none' : 'flex';
+    if (window.location.protocol !== 'file:') {
+      modelViewer.src = './main/3D/nothing-happened.glb';
+    }
+
+    modelBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!isModelLoading) modelDropdown.classList.toggle('open');
     });
 
-    modelOptions.forEach(option => {
-      option.addEventListener('click', () => {
-        const newUrl = option.getAttribute('data-url');
+    document.querySelectorAll('#model-dropdown .model-option').forEach((opt) => {
+      opt.addEventListener('click', () => {
+        if (window.location.protocol === 'file:') return;
         isModelLoading = true;
-        modelBtn.style.opacity = "0.5";
-        modelBtn.style.cursor = "not-allowed";
-        modelDropdown.style.display = 'none';
-        modelViewer.src = newUrl;
+        modelBtn.disabled = true;
+        modelDropdown.classList.remove('open');
+        modelViewer.src = opt.dataset.url;
         modelViewer.addEventListener('load', () => {
           isModelLoading = false;
-          modelBtn.style.opacity = "1";
-          modelBtn.style.cursor = "pointer";
-        }, {
-          once: true
-        });
+          modelBtn.disabled = false;
+        }, { once: true });
       });
     });
-    //
 
-    // CONFIGURACIÓN DEL REPRODUCTOR
+    document.addEventListener('click', () => {
+      langMenu.classList.remove('open');
+      modelDropdown.classList.remove('open');
+      document.getElementById('icon-down').style.display = 'inline-block';
+      document.getElementById('icon-up').style.display = 'none';
+    });
+
+    // Reproductor musical (independiente de la voz de Miyazawa)
     const audio = new Audio();
     const playBtn = document.getElementById('play-btn');
     const songTitle = document.getElementById('song-title');
     const songArtist = document.getElementById('song-artist');
     const songArt = document.getElementById('song-art');
-    const playlist = ["./main/music/Monchy & Alexandra - Hoja En Blanco.flac",
+    const playlist = [
+      "./main/music/Monchy & Alexandra - Hoja En Blanco.flac",
       "./main/music/Creedence Clearwater Revival - Have You Ever Seen The Rain.flac",
       "./main/music/Caloncho - Bálsamo.flac",
       "./main/music/Marc Anthony - Vivir Mi Vida.flac",
@@ -795,63 +848,67 @@
       "./main/music/Play date Lofi - Melanie Martinez & Swattrex ( Official Music Video ).mp3",
       "./main/music/George Harrison - My Sweet Lord (2014 Remaster).flac",
       "./main/music/Chris Brown, Lil Wayne & Busta Rhymes - Look At Me Now (Lyrics).mp3",
-      "./main/music/Marc Anthony - Flor Pálida.flac"];
+      "./main/music/Marc Anthony - Flor Pálida.flac"
+    ];
     let currentSongIndex = 0;
     let isPlaying = false;
     let shouldAutoPlay = false;
+
+    function bytesToBase64(bytes) {
+      const chunk = 0x8000;
+      let binary = '';
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(binary);
+    }
 
     async function safePlay() {
       try {
         await audio.play();
         isPlaying = true;
         updatePlayButton();
+        window.sayBmo('¡Subiendo el volumen! 🎶');
       } catch (err) {
-        if (err.name === 'AbortError') {
-          console.log("Play interrumpido");
-        } else {
-          console.error("Error al reproducir:", err);
-        }
+        if (err.name !== 'AbortError') console.error('Error al reproducir:', err);
       }
+    }
+
+    function fallbackSongName(url) {
+      const raw = decodeURIComponent(url.split('/').pop().replace(/\.[^/.]+$/, ''));
+      const parts = raw.split(' - ');
+      songTitle.textContent = parts.length > 1 ? parts.slice(1).join(' - ') : raw;
+      songArtist.textContent = parts.length > 1 ? parts[0] : translations[currentLang].xartist;
     }
 
     async function loadSong(url) {
       audio.src = url;
-      songTitle.innerText = translations[currentLang].loading;
-
+      songTitle.textContent = translations[currentLang].loading;
+      if (window.location.protocol === 'file:') {
+        fallbackSongName(url);
+        return;
+      }
       try {
-        const response = await fetch(url, {
-          headers: { 'range': 'bytes=0-300000' }
-        });
-
-        if (!response.ok) {
-          throw new Error("No se pudo cargar el archivo");
-        }
-
-        const blob = await response.blob();
-
+        const res = await fetch(url, { headers: { range: 'bytes=0-300000' } });
+        if (!res.ok) throw new Error('HTTP error');
+        const blob = await res.blob();
         jsmediatags.read(blob, {
-          onSuccess: function (tag) {
-            songTitle.innerText = tag.tags.title || translations[currentLang].xsong;
-            songArtist.innerText = tag.tags.artist || translations[currentLang].xartist;
-
+          onSuccess(tag) {
+            songTitle.textContent = tag.tags.title || translations[currentLang].xsong;
+            songArtist.textContent = tag.tags.artist || translations[currentLang].xartist;
             if (tag.tags.picture) {
-              const data = tag.tags.picture.data;
-              const format = tag.tags.picture.format;
-              let base64String = "";
-              for (let i = 0; i < data.length; i++) base64String += String.fromCharCode(data[i]);
-              songArt.src = `data:${format};base64,${window.btoa(base64String)}`;
+              const { data, format } = tag.tags.picture;
+              songArt.src = `data:${format};base64,${bytesToBase64(new Uint8Array(data))}`;
             } else {
-              songArt.src = "./main/images/no-artwork.png";
+              songArt.src = './main/images/no-artwork.png';
             }
           },
-          onError: function (error) {
-            songTitle.innerText = translations[currentLang].xsong;
-            songArtist.innerText = translations[currentLang].xartist;
+          onError() {
+            fallbackSongName(url);
           }
         });
-
-      } catch (error) {
-        songTitle.innerText = "Error al cargar";
+      } catch {
+        fallbackSongName(url);
       }
     }
 
@@ -859,23 +916,21 @@
       playBtn.innerHTML = isPlaying ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
     }
 
-    function togglePlay() {
-      if (audio.paused) {
-        safePlay();
-      } else {
+    playBtn.addEventListener('click', () => {
+      if (audio.paused) safePlay();
+      else {
         audio.pause();
         isPlaying = false;
         updatePlayButton();
       }
-    }
-
-    playBtn.addEventListener('click', togglePlay);
+    });
 
     document.getElementById('next-btn').addEventListener('click', () => {
       currentSongIndex = (currentSongIndex + 1) % playlist.length;
       shouldAutoPlay = true;
       loadSong(playlist[currentSongIndex]);
     });
+
     document.getElementById('prev-btn').addEventListener('click', () => {
       currentSongIndex = (currentSongIndex - 1 + playlist.length) % playlist.length;
       shouldAutoPlay = true;
@@ -888,45 +943,684 @@
         shouldAutoPlay = false;
       }
     });
+
     audio.addEventListener('ended', () => {
       isPlaying = false;
       updatePlayButton();
     });
 
     loadSong(playlist[currentSongIndex]);
-    //
 
-    let frameCount = 0;
-    let lastTime = performance.now();
-    const fpsElement = document.getElementById('fps-counter');
+    const fpsEl = document.getElementById('fps-counter');
+    let fpsFrames = 0;
+    let fpsLast = performance.now();
+    function updateFps(now) {
+      fpsFrames++;
+      if (now - fpsLast >= 700) {
+        const fps = Math.round((fpsFrames * 1000) / (now - fpsLast));
+        fpsEl.textContent = `${fps} FPS`;
+        fpsEl.style.color = fps < 30 ? '#ff5c5c' : '#22ff77';
+        fpsFrames = 0;
+        fpsLast = now;
+      }
+      requestAnimationFrame(updateFps);
+    }
+    requestAnimationFrame(updateFps);
+  </script>
 
-    function updateFPS() {
-      const now = performance.now();
-      frameCount++;
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-      if (now - lastTime >= 500) {
-        const fps = Math.round((frameCount * 1000) / (now - lastTime));
-        fpsElement.innerText = `${fps} FPS`;
+    const BMO_URL = './main/images/bmo.glb';
+    const MIYAZAWA_URL = './main/images/miyazawa.glb';
+    const MIYAZAWA_DELAY_MS = 2400;
 
-        fpsElement.style.color = fps < 30 ? '#ff4d4d' : '#00ff00';
+    // --- Control anti-encimamiento de audios de voz ---
+    const voiceAudio = new Audio();
+    voiceAudio.preload = 'auto';
+    let voiceToken = 0;
+    let voiceBusy = false;
 
-        frameCount = 0;
-        lastTime = now;
+    function stopVoice() {
+      voiceToken++;
+      voiceBusy = false;
+      voiceAudio.pause();
+      voiceAudio.currentTime = 0;
+    }
+
+    async function playVoiceLine(src, { interrupt = true } = {}) {
+      if (window.location.protocol === 'file:') return;
+      if (!interrupt && voiceBusy) return;
+
+      const myToken = ++voiceToken;
+      voiceBusy = true;
+
+      voiceAudio.pause();
+      voiceAudio.currentTime = 0;
+      voiceAudio.src = src;
+
+      const release = () => {
+        if (voiceToken === myToken) voiceBusy = false;
+      };
+
+      voiceAudio.onended = release;
+      voiceAudio.onerror = release;
+
+      try {
+        await voiceAudio.play();
+      } catch {
+        release();
+      }
+    }
+
+    // --- Efectos cortos de BMO (teclas robóticas y rebote) ---
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playRobotChatSound(animName) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const patterns = {
+        Chat1: [520, 680, 590, 740, 640],
+        Chat2: [440, 550, 660, 520, 700, 610],
+        Chat3: [600, 720, 540, 810, 660],
+        Chat4: [480, 620, 500, 760, 690, 880]
+      };
+      const seq = patterns[animName] || [520, 660, 580, 720];
+      seq.forEach((freq, i) => {
+        const t = now + i * 0.065;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = i % 2 === 0 ? 'square' : 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.12, t + 0.045);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.06, t + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.055);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.06);
+      });
+    }
+
+    function playBounceSound() {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(90, now + 0.09);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    }
+
+    // --- Helper de escena 3D ---
+    function createPetScene(canvas, { scaleTarget = 2.0, fovDistMult = 1.35, minDist = 2.0 } = {}) {
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(35, 1, 0.05, 100);
+      camera.position.set(0, 0, 3.8);
+
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.8));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 2.0);
+      dirLight.position.set(2.5, 4, 5);
+      scene.add(dirLight);
+
+      const pivote = new THREE.Group();
+      scene.add(pivote);
+
+      const actionsMap = new Map();
+      let mixer = null;
+      let currentAction = null;
+      let finishedCallback = null;
+
+      function findClip(clips, targetName) {
+        const low = targetName.toLowerCase();
+        return (
+          clips.find((c) => c.name.toLowerCase() === low) ||
+          clips.find((c) => c.name.toLowerCase().includes(low)) ||
+          null
+        );
       }
 
-      requestAnimationFrame(updateFPS);
-    }
-    requestAnimationFrame(updateFPS);
+      function playAnim(name, { loop = true, onDone = null } = {}) {
+        if (!mixer || actionsMap.size === 0) return;
+        const key = name.toLowerCase();
+        const nextAction = actionsMap.get(key) || Array.from(actionsMap.values())[0];
+        if (!nextAction) return;
 
-    //PARA QUE LA ANIMACION SIGA AL HACER SCROLL
-    window.addEventListener('scroll', () => {
-      requestAnimationFrame(() => {
-        if (liquidInstance) liquidInstance.markChanged();
-      });
-    }, {
-      passive: true
+        if (loop && currentAction === nextAction && nextAction.isRunning()) return;
+
+        finishedCallback = loop ? null : onDone;
+        nextAction.enabled = true;
+        nextAction.setEffectiveTimeScale(1);
+        nextAction.setEffectiveWeight(1);
+        nextAction.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, loop ? Infinity : 1);
+        nextAction.clampWhenFinished = !loop;
+        nextAction.reset();
+
+        if (currentAction && currentAction !== nextAction) {
+          currentAction.crossFadeTo(nextAction, 0.22, false);
+        }
+
+        nextAction.play();
+        currentAction = nextAction;
+      }
+
+      function resize(wrap) {
+        const w = wrap.clientWidth || 130;
+        const h = wrap.clientHeight || 145;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+
+      function loadModel(url, expectedNames, onReady) {
+        if (window.location.protocol === 'file:') return;
+        const loader = new GLTFLoader();
+        loader.load(
+          url,
+          (gltf) => {
+            const modelo = gltf.scene;
+            modelo.traverse((obj) => {
+              if (obj.isMesh) {
+                obj.frustumCulled = false;
+                if (Array.isArray(obj.material)) {
+                  obj.material.forEach((m) => { m.side = THREE.DoubleSide; });
+                } else if (obj.material) {
+                  obj.material.side = THREE.DoubleSide;
+                }
+              }
+            });
+
+            const box = new THREE.Box3().setFromObject(modelo);
+            const size = box.getSize(new THREE.Vector3());
+            const center = box.getCenter(new THREE.Vector3());
+            const maxDim = Math.max(size.x, size.y, size.z) || 1;
+            const scale = scaleTarget / maxDim;
+
+            modelo.scale.setScalar(scale);
+            modelo.position.copy(center).multiplyScalar(-scale);
+
+            pivote.clear();
+            pivote.add(modelo);
+
+            const framedBox = new THREE.Box3().setFromObject(pivote);
+            const framedSize = framedBox.getSize(new THREE.Vector3());
+            const fovRad = THREE.MathUtils.degToRad(camera.fov);
+            const dist = (Math.max(framedSize.y, framedSize.x) / (2 * Math.tan(fovRad / 2))) * fovDistMult;
+            camera.position.set(0, 0, Math.max(dist, minDist));
+            camera.lookAt(0, 0, 0);
+
+            if (gltf.animations && gltf.animations.length > 0) {
+              mixer = new THREE.AnimationMixer(modelo);
+              mixer.addEventListener('finished', (e) => {
+                if (e.action === currentAction && typeof finishedCallback === 'function') {
+                  const cb = finishedCallback;
+                  finishedCallback = null;
+                  cb();
+                }
+              });
+
+              expectedNames.forEach((n) => {
+                const clip = findClip(gltf.animations, n);
+                if (clip) actionsMap.set(n.toLowerCase(), mixer.clipAction(clip));
+              });
+              gltf.animations.forEach((c) => {
+                if (!actionsMap.has(c.name.toLowerCase())) {
+                  actionsMap.set(c.name.toLowerCase(), mixer.clipAction(c));
+                }
+              });
+            }
+
+            if (onReady) onReady(gltf.animations || []);
+          },
+          undefined,
+          (err) => console.error(`Error cargando ${url}:`, err)
+        );
+      }
+
+      return {
+        resize,
+        loadModel,
+        playAnim,
+        update(dt) {
+          if (mixer) mixer.update(dt);
+          renderer.render(scene, camera);
+        },
+        pivote
+      };
+    }
+
+    function makeBubbleController(bubbleEl) {
+      let timer = null;
+      return (text, ms = 3200) => {
+        bubbleEl.textContent = text;
+        bubbleEl.classList.add('show');
+        clearTimeout(timer);
+        timer = setTimeout(() => bubbleEl.classList.remove('show'), ms);
+      };
+    }
+
+    function positionBubble(bubbleEl, wrapEl, x, y) {
+      const bw = bubbleEl.offsetWidth || 160;
+      const bx = Math.min(window.innerWidth - bw - 10, Math.max(10, x + wrapEl.clientWidth * 0.5 - bw * 0.5));
+      const by = Math.max(72, y - (bubbleEl.offsetHeight || 34) - 6);
+      bubbleEl.style.left = `${bx}px`;
+      bubbleEl.style.top = `${by}px`;
+    }
+
+    // =========================================================
+    // 1) BMO
+    // =========================================================
+    const bmoWrap = document.getElementById('bmo-pet');
+    const bmoCanvas = document.getElementById('bmo-canvas');
+    const bmoBubble = document.getElementById('bmo-bubble');
+    const sayBmo = makeBubbleController(bmoBubble);
+    window.sayBmo = sayBmo;
+
+    const BMO_CLICK_ANIMS = ['Hide', 'Chat1', 'Chat2', 'Chat3', 'Chat4'];
+    const BMO_CHAT_LINES = {
+      Hide: ['¡No estoy aquí! 🫣', 'Modo camuflaje...', 'Shhh, nadie me vio.'],
+      Chat1: ['¡Beep boop! ¿Qué jugamos? 🎮', 'Sistema al 100%, Samu ✨'],
+      Chat2: ['¡No me lances tan fuerte! 😅', 'Procesando chiste...'],
+      Chat3: ['Click-clack, teclas robóticas 🤖', 'Batería llena ⚡'],
+      Chat4: ['¡Salu2 desde tu pantalla! 😎', 'Todo chill por acá.']
+    };
+
+    const bmoScene = createPetScene(bmoCanvas, { scaleTarget: 2.0, fovDistMult: 1.35, minDist: 2.0 });
+    bmoScene.resize(bmoWrap);
+
+    let bmoState = 'walk';
+    let bmoTimer = 3.2;
+    let bmoX = 16;
+    let bmoY = Math.max(85, window.innerHeight - 210);
+    let bmoVx = 58;
+    let bmoVy = 0;
+    let bmoFacing = 1;
+
+    let bmoDragging = false;
+    let bmoMoved = false;
+    let bmoOffX = 0;
+    let bmoOffY = 0;
+    let bmoLastX = 0;
+    let bmoLastY = 0;
+    let bmoLastT = 0;
+    let bmoThrowVx = 0;
+    let bmoThrowVy = 0;
+
+    function updateBmoPos() {
+      const maxX = Math.max(0, window.innerWidth - bmoWrap.clientWidth);
+      const maxY = Math.max(76, window.innerHeight - bmoWrap.clientHeight);
+      bmoX = Math.min(maxX, Math.max(0, bmoX));
+      bmoY = Math.min(maxY, Math.max(76, bmoY));
+      bmoWrap.style.transform = `translate3d(${bmoX}px, ${bmoY}px, 0)`;
+      positionBubble(bmoBubble, bmoWrap, bmoX, bmoY);
+    }
+
+    function bmoEnterIdle() {
+      bmoState = 'idle';
+      bmoTimer = 2.4 + Math.random() * 2.4;
+      bmoScene.playAnim('Idle', { loop: true });
+    }
+
+    function bmoEnterWalk() {
+      bmoState = 'walk';
+      bmoTimer = 3.2 + Math.random() * 3.4;
+      bmoFacing = Math.random() < 0.5 ? -1 : 1;
+      bmoVx = bmoFacing * (46 + Math.random() * 34);
+      bmoVy = 0;
+      bmoScene.playAnim('Walk', { loop: true });
+    }
+
+    bmoScene.loadModel(BMO_URL, ['Walk', 'Idle', ...BMO_CLICK_ANIMS], () => {
+      bmoScene.playAnim('Walk', { loop: true });
     });
+
+    bmoCanvas.addEventListener('pointerdown', (e) => {
+      getAudioCtx();
+      bmoDragging = true;
+      bmoMoved = false;
+      bmoWrap.classList.add('dragging');
+      bmoCanvas.setPointerCapture(e.pointerId);
+      bmoOffX = e.clientX - bmoX;
+      bmoOffY = e.clientY - bmoY;
+      bmoLastX = e.clientX;
+      bmoLastY = e.clientY;
+      bmoLastT = performance.now();
+      bmoThrowVx = 0;
+      bmoThrowVy = 0;
+    });
+
+    bmoCanvas.addEventListener('pointermove', (e) => {
+      if (!bmoDragging) return;
+      const now = performance.now();
+      const dtM = Math.max(0.008, (now - bmoLastT) / 1000);
+      const dx = e.clientX - bmoLastX;
+      const dy = e.clientY - bmoLastY;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) bmoMoved = true;
+      bmoThrowVx = bmoThrowVx * 0.4 + (dx / dtM) * 0.6;
+      bmoThrowVy = bmoThrowVy * 0.4 + (dy / dtM) * 0.6;
+      bmoLastX = e.clientX;
+      bmoLastY = e.clientY;
+      bmoLastT = now;
+      bmoX = e.clientX - bmoOffX;
+      bmoY = e.clientY - bmoOffY;
+      updateBmoPos();
+    });
+
+    bmoCanvas.addEventListener('pointerup', () => {
+      if (!bmoDragging) return;
+      bmoDragging = false;
+      bmoWrap.classList.remove('dragging');
+      const speed = Math.hypot(bmoThrowVx, bmoThrowVy);
+
+      if (bmoMoved && speed > 220) {
+        bmoState = 'thrown';
+        const scale = speed > 1400 ? 1400 / speed : 1;
+        bmoVx = bmoThrowVx * scale;
+        bmoVy = bmoThrowVy * scale;
+        bmoFacing = bmoVx >= 0 ? 1 : -1;
+        sayBmo('¡Wiiiiii! 🚀', 1500);
+        bmoScene.playAnim('Idle', { loop: true });
+      } else if (!bmoMoved) {
+        const chosen = BMO_CLICK_ANIMS[Math.floor(Math.random() * BMO_CLICK_ANIMS.length)];
+        const lines = BMO_CHAT_LINES[chosen] || ['¡Hola!'];
+        bmoState = 'react';
+        bmoTimer = 2.8;
+        sayBmo(lines[Math.floor(Math.random() * lines.length)], 2600);
+        if (chosen.startsWith('Chat')) playRobotChatSound(chosen);
+        bmoScene.playAnim(chosen, {
+          loop: false,
+          onDone: () => {
+            if (bmoState === 'react') Math.random() < 0.45 ? bmoEnterIdle() : bmoEnterWalk();
+          }
+        });
+      } else {
+        Math.random() < 0.4 ? bmoEnterIdle() : bmoEnterWalk();
+      }
+    });
+
+    updateBmoPos();
+    setTimeout(() => sayBmo('¡BMO listo! 🚀', 2800), 500);
+
+    // =========================================================
+    // 2) MIYAZAWA (posición separada + voz sin encimar)
+    // =========================================================
+    const miyaWrap = document.getElementById('miyazawa-pet');
+    const miyaCanvas = document.getElementById('miyazawa-canvas');
+    const miyaBubble = document.getElementById('miyazawa-bubble');
+    const sayMiya = makeBubbleController(miyaBubble);
+
+    const MIYA_IDLE_LINES = [
+      { text: 'Y si vamos por tacos 🌮? Digo... Y si vas?', audio: './main/audio/tacos.mp3' },
+      { text: 'Que aburrimiento... Hagamos algo!', audio: './main/audio/algo.mp3' },
+      { text: 'Oye, ya saludaste a Samu en éstos días?', audio: './main/audio/saludo.mp3' }
+    ];
+
+    const MIYA_TOUCH_ANIMS = [
+      'ani_lobby_touch_upper',
+      'ani_lobby_idle_2',
+      'ani_lobby_idle_3'
+    ];
+    const MIYA_AFTER_TOUCH_ANIMS = [
+      'ani_lobby_touch_upper_idle',
+      'ani_lobby_idle'
+    ];
+
+    const miyaScene = createPetScene(miyaCanvas, { scaleTarget: 2.35, fovDistMult: 1.3, minDist: 2.2 });
+    miyaScene.resize(miyaWrap);
+
+    let miyaX = 0;
+    let miyaY = 0;
+    let miyaDragging = false;
+    let miyaMoved = false;
+    let miyaOffX = 0;
+    let miyaOffY = 0;
+    let miyaReady = false;
+    let miyaIdleSpeakTimer = 6.5;
+    let miyaInitializedPos = false;
+
+    function placeMiyaAwayFromBmo() {
+      const mw = miyaWrap.clientWidth || 170;
+      const mh = miyaWrap.clientHeight || 210;
+      const maxX = Math.max(0, window.innerWidth - mw);
+      const maxY = Math.max(76, window.innerHeight - mh);
+
+      // Esquina inferior derecha por defecto
+      let targetX = Math.max(16, maxX - 16);
+      let targetY = Math.max(76, maxY - 12);
+
+      // Si BMO está en esa misma esquina, mueve a Miyazawa arriba a la derecha o a la izquierda
+      const overlapsBmo =
+        Math.abs(targetX - bmoX) < (mw + bmoWrap.clientWidth) * 0.55 &&
+        Math.abs(targetY - bmoY) < (mh + bmoWrap.clientHeight) * 0.55;
+
+      if (overlapsBmo) {
+        targetY = Math.max(82, Math.min(maxY, 120));
+      }
+
+      miyaX = targetX;
+      miyaY = targetY;
+      miyaInitializedPos = true;
+    }
+
+    function updateMiyaPos() {
+      if (!miyaInitializedPos) placeMiyaAwayFromBmo();
+      const maxX = Math.max(0, window.innerWidth - miyaWrap.clientWidth);
+      const maxY = Math.max(76, window.innerHeight - miyaWrap.clientHeight);
+      miyaX = Math.min(maxX, Math.max(0, miyaX));
+      miyaY = Math.min(maxY, Math.max(76, miyaY));
+      miyaWrap.style.transform = `translate3d(${miyaX}px, ${miyaY}px, 0)`;
+      positionBubble(miyaBubble, miyaWrap, miyaX, miyaY);
+    }
+
+    function triggerMiyaIdleVoice() {
+      // No siempre habla en idle (60% de probabilidad) y nunca encime audios
+      if (voiceBusy || Math.random() > 0.6) return;
+      const pick = MIYA_IDLE_LINES[Math.floor(Math.random() * MIYA_IDLE_LINES.length)];
+      sayMiya(pick.text, 4200);
+      playVoiceLine(pick.audio, { interrupt: false });
+    }
+
+    setTimeout(() => {
+      placeMiyaAwayFromBmo();
+      updateMiyaPos();
+      miyaWrap.classList.add('visible');
+      sayMiya('¡Hola! Ya llegué ✨', 2400);
+
+      miyaScene.loadModel(
+        MIYAZAWA_URL,
+        [
+          'ani_lobby_landing',
+          'ani_lobby_idle',
+          'ani_lobby_touch_upper',
+          'ani_lobby_idle_2',
+          'ani_lobby_idle_3',
+          'ani_lobby_touch_upper_idle'
+        ],
+        () => {
+          miyaReady = true;
+          miyaScene.playAnim('ani_lobby_landing', {
+            loop: false,
+            onDone: () => {
+              miyaScene.playAnim('ani_lobby_idle', { loop: true });
+              miyaIdleSpeakTimer = 2.2;
+            }
+          });
+        }
+      );
+    }, MIYAZAWA_DELAY_MS);
+
+    miyaCanvas.addEventListener('pointerdown', (e) => {
+      getAudioCtx();
+      miyaDragging = true;
+      miyaMoved = false;
+      miyaWrap.classList.add('dragging');
+      miyaCanvas.setPointerCapture(e.pointerId);
+      miyaOffX = e.clientX - miyaX;
+      miyaOffY = e.clientY - miyaY;
+    });
+
+    miyaCanvas.addEventListener('pointermove', (e) => {
+      if (!miyaDragging) return;
+      const nx = e.clientX - miyaOffX;
+      const ny = e.clientY - miyaOffY;
+      if (Math.abs(nx - miyaX) > 3 || Math.abs(ny - miyaY) > 3) miyaMoved = true;
+      miyaX = nx;
+      miyaY = ny;
+      updateMiyaPos();
+    });
+
+    miyaCanvas.addEventListener('pointerup', () => {
+      if (!miyaDragging) return;
+      miyaDragging = false;
+      miyaWrap.classList.remove('dragging');
+
+      if (!miyaMoved && miyaReady) {
+        const touchAnim = MIYA_TOUCH_ANIMS[Math.floor(Math.random() * MIYA_TOUCH_ANIMS.length)];
+        const afterAnim = MIYA_AFTER_TOUCH_ANIMS[Math.floor(Math.random() * MIYA_AFTER_TOUCH_ANIMS.length)];
+
+        if (touchAnim === 'ani_lobby_idle_2') {
+          sayMiya('~ aire ~ 🍃', 2600);
+          playVoiceLine('./main/audio/aire.mp3', { interrupt: true });
+        } else {
+          sayMiya('Jeje, ¿me llamabas? ♡', 2200);
+          stopVoice();
+        }
+
+        miyaScene.playAnim(touchAnim, {
+          loop: false,
+          onDone: () => {
+            miyaScene.playAnim(afterAnim, { loop: true });
+            if (afterAnim === 'ani_lobby_idle') {
+              miyaIdleSpeakTimer = 4.0 + Math.random() * 4.0;
+            }
+          }
+        });
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      bmoScene.resize(bmoWrap);
+      miyaScene.resize(miyaWrap);
+      updateBmoPos();
+      updateMiyaPos();
+    });
+
+    // =========================================================
+    // 3) Loop principal unificado
+    // =========================================================
+    const clock = new THREE.Clock();
+    const GRAVITY = 1250;
+    const BOUNCE = 0.68;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      if (!bmoDragging) {
+        const maxX = Math.max(0, window.innerWidth - bmoWrap.clientWidth);
+        const maxY = Math.max(76, window.innerHeight - bmoWrap.clientHeight);
+
+        if (bmoState === 'thrown') {
+          bmoVy += GRAVITY * dt;
+          bmoX += bmoVx * dt;
+          bmoY += bmoVy * dt;
+
+          if (bmoX <= 0) {
+            bmoX = 0;
+            bmoVx = Math.abs(bmoVx) * BOUNCE;
+            bmoFacing = 1;
+            playBounceSound();
+          } else if (bmoX >= maxX) {
+            bmoX = maxX;
+            bmoVx = -Math.abs(bmoVx) * BOUNCE;
+            bmoFacing = -1;
+            playBounceSound();
+          }
+
+          if (bmoY <= 76) {
+            bmoY = 76;
+            bmoVy = Math.abs(bmoVy) * BOUNCE;
+            playBounceSound();
+          }
+
+          if (bmoY >= maxY) {
+            bmoY = maxY;
+            if (Math.abs(bmoVy) > 120) {
+              bmoVy = -Math.abs(bmoVy) * BOUNCE;
+              bmoVx *= 0.86;
+              playBounceSound();
+            } else {
+              bmoVy = 0;
+              bmoVx *= Math.pow(0.08, dt);
+              if (Math.abs(bmoVx) < 28) bmoEnterWalk();
+            }
+          }
+        } else if (bmoState === 'walk') {
+          bmoX += bmoVx * dt;
+          if (bmoX <= 0) {
+            bmoX = 0;
+            bmoFacing = 1;
+            bmoVx = Math.abs(bmoVx);
+          } else if (bmoX >= maxX) {
+            bmoX = maxX;
+            bmoFacing = -1;
+            bmoVx = -Math.abs(bmoVx);
+          }
+          bmoTimer -= dt;
+          if (bmoTimer <= 0) bmoEnterIdle();
+        } else if (bmoState === 'idle' || bmoState === 'react') {
+          bmoTimer -= dt;
+          if (bmoTimer <= 0) Math.random() < 0.45 ? bmoEnterIdle() : bmoEnterWalk();
+        }
+
+        updateBmoPos();
+      }
+
+      if (miyaReady && !miyaDragging) {
+        miyaIdleSpeakTimer -= dt;
+        if (miyaIdleSpeakTimer <= 0) {
+          miyaIdleSpeakTimer = 7.5 + Math.random() * 6.5;
+          triggerMiyaIdleVoice();
+        }
+      }
+
+      const bmoTargetRotY = bmoFacing >= 0 ? 0.35 : -0.35;
+      bmoScene.pivote.rotation.y += (bmoTargetRotY - bmoScene.pivote.rotation.y) * 0.12;
+      bmoScene.update(dt);
+
+      miyaScene.pivote.rotation.y = Math.sin(clock.elapsedTime * 0.8) * 0.12;
+      miyaScene.update(dt);
+    }
+
+    animate();
   </script>
+
   <script src="https://kit.fontawesome.com/1e415e3bac.js" crossorigin="anonymous"></script>
 </body>
 
